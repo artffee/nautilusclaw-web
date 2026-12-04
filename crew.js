@@ -28,7 +28,7 @@ function shell(context, panelId) {
           <label for="crew-question-${panelId}">What are you wondering about?</label>
           <div class="crew-question-row">
             <input id="crew-question-${panelId}" data-crew-question type="text" maxlength="180" autocomplete="off" placeholder="Try: homework feels like a battle" />
-            <button type="submit">Find a guide <span aria-hidden="true">↗</span></button>
+            <button type="submit">Find a guide</button>
           </div>
           <small>Keep it general—avoid names, schools, health details, or anything identifying. Matching happens only on this page.</small>
           <p class="crew-route-status" data-crew-status role="status" aria-live="polite"></p>

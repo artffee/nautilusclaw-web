@@ -134,7 +134,7 @@ export const CREW = Object.freeze([
   },
   {
     id: 'adventure',
-    mark: '↗',
+    mark: 'A',
     name: 'Adventure Maker',
     remit: 'Offline play & creative missions',
     keywords: ['play', 'game', 'activity', 'bored', 'creative', 'create', 'project', 'weekend', 'idea', 'offline', 'story', 'draw', 'adventure', 'make'],
