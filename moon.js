@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id)
 const panel=el('panel'),box=el('inside'),tts=window.speechSynthesis
-let bg=navigator.language.startsWith('bg'), step=0, hero=0, place=0, choice=0, age=1, stream, pin='', timer, paused=false, ending=0, online=false
+let bg=typeof location==='undefined'?navigator.language.startsWith('bg'):location.pathname.startsWith('/moon-bg'), step=0, hero=0, place=0, choice=0, age=1, stream, pin='', timer, paused=false, ending=0, online=false
 const t=(en,bu)=>bg?bu:en
 function add(tag,label,parent=box){
  const node=document.createElement(tag);node.textContent=label;parent.append(node);return node
