@@ -32,7 +32,7 @@ function shelf(){
   $('storyShelf').querySelectorAll('[data-story]').forEach(b=>b.onclick=()=>start(b.dataset.story));
 }
 function start(id){const selected=findStory(id);if(!selected)return;stopVoice();active=selected;stage=0;route=null;ending=null;solved=false;planetSelections=[];$('storyPrint').classList.remove('ready');$('storyPrint').replaceChildren();$('storyLibrary').hidden=true;$('storyReader').hidden=false;updateURL();render();focusStory();}
-function library(){const previous=active?.id;stopVoice();active=null;$('storyReader').hidden=true;$('storyLibrary').hidden=false;$('storyPrint').classList.remove('ready');updateURL();document.title='Choose a story — NautilusClaw Kids';$('storyShelf').querySelector(`[data-story="${previous}"]`)?.focus();}
+function library(){showMark();const previous=active?.id;stopVoice();active=null;$('storyReader').hidden=true;$('storyLibrary').hidden=false;$('storyPrint').classList.remove('ready');updateURL();document.title='Choose a story — NautilusClaw Kids';$('storyShelf').querySelector(`[data-story="${previous}"]`)?.focus();}
 function move(next){stopVoice();stage=next;render();focusStory();}
 function choices(items,attribute){return `<div class="story-choices">${items.map((c,i)=>`<button type="button" class="story-choice" ${attribute}="${i}"><strong>${escape(c.label)} →</strong><small>${escape(c.detail)}</small></button>`).join('')}</div>`;}
 function countVisual(q){if(level!=='3-5')return '';return `<div class="counting-strip" role="img" aria-label="${q.a} ${q.op==='+'?'plus':'take away'} ${q.b}"><span aria-hidden="true">${Array.from({length:q.a},()=>`<i>${active.object}</i>`).join('')}</span><b aria-hidden="true">${q.op}</b><span aria-hidden="true">${Array.from({length:q.b},()=>`<i>${active.object}</i>`).join('')}</span><b aria-hidden="true">= ?</b></div>`;}
@@ -43,7 +43,7 @@ function puzzleMarkup(q){
 }
 function updatePlanetOrder(announce=false){
   const q=active.puzzles[level],result=planetOrderResult(q.expected,planetSelections);
-  solved=result.correct;
+  solved=result.correct;bookmark();
   $('planetSlots').innerHTML=q.expected.map((_,i)=>`<li class="planet-slot${solved?' correct':''}"><small>${i+1}</small>${planetSelections[i]?planetDot(planetSelections[i]):'<span class="planet-empty" aria-hidden="true">?</span>'}<span>${escape(planetSelections[i]||'Choose')}</span></li>`).join('');
   $('readerStage').querySelectorAll('[data-planet]').forEach(b=>b.disabled=solved||planetSelections.includes(b.dataset.planet));
   $('undoPlanet').disabled=solved||!planetSelections.length;$('clearPlanets').disabled=solved||!planetSelections.length;
@@ -53,7 +53,38 @@ function updatePlanetOrder(announce=false){
     feedback.textContent=solved?q.why:result.complete?`Almost! Check place ${result.firstMismatch+1}: ${q.expected[result.firstMismatch]} belongs there. Undo the last planet or clear the order and try again.`:`${planetSelections.length} of ${q.expected.length} planets placed. ${planetSelections.length?'Choose the next planet.':'Start with the planet nearest the Sun.'}`;
   }
 }
+const markKey='nc-reader-tab-v1'
+function bookmark(){
+ try{sessionStorage.setItem(markKey,JSON.stringify({id:active.id,level,stage,route,ending,solved,planetSelections}))}catch{}
+}
+function readMark(){
+ try{
+  const v=JSON.parse(sessionStorage.getItem(markKey))
+  const s=v&&findStory(v.id)
+  if(!s||!Object.hasOwn(LEVELS,v.level)||![0,1,2,3].includes(v.stage))return
+  if(v.stage>0&&![0,1].includes(v.route)||v.stage===3&&![0,1].includes(v.ending))return
+  if(!Array.isArray(v.planetSelections)||v.planetSelections.length>8||new Set(v.planetSelections).size!==v.planetSelections.length||!v.planetSelections.every(p=>PLANETS.includes(p)))return
+  return v
+ }catch{}
+}
+function resume(v){
+ chooseLevel(v.level);start(v.id);stage=v.stage;route=stage?v.route:null;ending=stage===3?v.ending:null
+ solved=v.solved===true;planetSelections=v.planetSelections
+ render();focusStory()
+}
+function showMark(){
+ const box=$('readingBookmark');box.replaceChildren()
+ const v=readMark()
+ if(!v)return
+ const b=document.createElement('button'),clear=document.createElement('button')
+ b.textContent='Resume '+findStory(v.id).title+' · '+(v.stage+1)+'/4'
+ clear.textContent='Clear bookmark';b.className=clear.className='text-button'
+ b.onclick=()=>resume(v)
+ clear.onclick=()=>{try{sessionStorage.removeItem(markKey);box.textContent='Bookmark cleared.'}catch{box.textContent='Check browser settings.'}}
+ box.append(b,clear)
+}
 function render(){
+  bookmark();
   const s=active,q=s.puzzles[level];$('readerLevel').textContent=`Ages ${level.replace('-','–')} · ${LEVELS[level]}`;document.title=`${s.title} — NautilusClaw Kids`;
   const titles=[s.openingTitle,s.routes[route]?.title,s.bridgeTitle,s.endings[ending]?.title];
   const texts=[s.opening,s.routes[route]?.text,s.bridge,s.endings[ending]?.text];
@@ -65,18 +96,18 @@ function render(){
   if(stage===2)body+=`${voiceControls()}<h2 class="story-choice-heading" data-read>${escape(s.endingQuestion)}</h2>${choices(s.endings,'data-ending')}<p class="story-hint-note">This is your story. Either choice is welcome.</p><div class="reader-actions"><button type="button" class="text-button" id="backChapter">← Previous chapter</button></div>`;
   if(stage===3){
     const transcript=storyTranscript(s,level,route,ending);
-    body+=`${voiceControls()}<div class="story-finish"><span class="eyebrow">THE END · A NEW IDEA TO TAKE WITH YOU</span><h2>You made this adventure yours.</h2><p class="fine">Your path: ${escape(s.routes[route].label)} → ${escape(s.endings[ending].label)}</p><div class="notice"><strong>Now imagine off-screen.</strong><br>${escape(s.activity)}</div><p><strong>Wonder together:</strong> ${escape(s.reflect)}</p><div class="reader-actions"><button type="button" class="button coral" id="nextWorld">Choose another story ↗</button><button type="button" class="button light" id="otherEnding">Try another ending</button><button type="button" class="text-button" id="printStory">Print our story</button></div><details class="story-transcript"><summary>Read our whole story</summary>${transcript.map(p=>`<p>${escape(p)}</p>`).join('')}</details></div>`;
-    $('storyPrint').innerHTML=`<p class="print-meta">NautilusClaw Kids · Our story · Ages ${level.replace('-','–')}</p><h1>${escape(s.title)}</h1><p class="print-meta">${escape(s.routes[route].label)} → ${escape(s.endings[ending].label)}</p>${transcript.map((p,i)=>`<div class="print-section"><h2>${escape([s.openingTitle,s.routes[route].title,s.bridgeTitle,s.endings[ending].title][i])}</h2><p>${escape(p)}</p></div>`).join('')}<div class="print-section"><h2>Take the story with you</h2><p>${escape(s.activity)}</p><p>${escape(s.reflect)}</p></div>`;
+    body+=`${voiceControls()}<div class="story-finish"><span class="eyebrow">THE END · A NEW IDEA TO TAKE WITH YOU</span><h2>You made this adventure yours.</h2><p class="fine">Your path: ${escape(s.routes[route].label)} → ${escape(s.endings[ending].label)}</p><div class="notice"><strong>What we practiced</strong><br>${escape(s.skills)}<br><strong>Now imagine off-screen.</strong><br>${escape(s.activity)}</div><p><strong>Wonder together:</strong> ${escape(s.reflect)}</p><div class="reader-actions"><button type="button" class="button coral" id="nextWorld">Choose another story ↗</button><button type="button" class="button light" id="otherEnding">Try another ending</button><button type="button" class="text-button" id="printStory">Print our story</button></div><details class="story-transcript"><summary>Read our whole story</summary>${transcript.map(p=>`<p>${escape(p)}</p>`).join('')}</details></div>`;
+    $('storyPrint').innerHTML=`<p class="print-meta">NautilusClaw Kids · Our story · Ages ${level.replace('-','–')}</p><h1>${escape(s.title)}</h1><p class="print-meta">${escape(s.routes[route].label)} → ${escape(s.endings[ending].label)}</p>${transcript.map((p,i)=>`<div class="print-section"><h2>${escape([s.openingTitle,s.routes[route].title,s.bridgeTitle,s.endings[ending].title][i])}</h2><p>${escape(p)}</p></div>`).join('')}<div class="print-section"><h2>What we practiced</h2><p>${escape(s.skills)}</p><p>What would change if we followed the other path? Which detail gave you a clue?</p><h2>Take the story with you</h2><p>${escape(s.activity)}</p><p>${escape(s.reflect)}</p></div>`;
   }
   if(active.id==='planets')body+='<p class="planet-science-note">An imaginary adventure with real planet names. The Sun is a star; Pluto is a dwarf planet. Our drawings show neither real scale nor current positions. <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">Planet facts from NASA ↗</a></p>';
   $('storyPrint').classList.toggle('ready',stage===3);
   $('readerStage').innerHTML=`<article class="reader-card"><div class="reader-meta"><span class="eyebrow">${escape(s.title)} · ${stage+1} / 4</span><div class="story-progress" role="img" aria-label="Chapter ${stage+1} of 4">${[0,1,2,3].map(i=>`<span class="${i<=stage?'done':''}"></span>`).join('')}</div></div>${body}</article>`;
-  $('readingLevel')?.addEventListener('change',e=>{stopVoice();chooseLevel(e.target.value);updateURL();render();$('readingLevel').focus();});
+  $('readingLevel')?.addEventListener('change',e=>{stopVoice();chooseLevel(e.target.value);if(stage===1){planetSelections=[];solved=false;}updateURL();render();$('readingLevel').focus();});
   $('readerStage').querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>{route=Number(b.dataset.route);ending=null;solved=false;planetSelections=[];move(1);});
   $('readerStage').querySelectorAll('[data-ending]').forEach(b=>b.onclick=()=>{ending=Number(b.dataset.ending);move(3);});
   $('readerStage').querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{
     if(solved)return;const good=Number(b.dataset.answer)===puzzleAnswer(q);$('storyFeedback').className='feedback'+(good?'':' try');$('storyFeedback').textContent=good?q.why:q.hint;
-    if(good){solved=true;b.classList.add('correct');b.textContent+=' ✓';$('readerStage').querySelectorAll('[data-answer]').forEach(x=>x.disabled=true);$('continueStory').disabled=false;$('storyHint').hidden=true;}else{b.classList.add('wrong');b.disabled=true;}
+    if(good){solved=true;bookmark();b.classList.add('correct');b.textContent+=' ✓';$('readerStage').querySelectorAll('[data-answer]').forEach(x=>x.disabled=true);$('continueStory').disabled=false;$('storyHint').hidden=true;}else{b.classList.add('wrong');b.disabled=true;}
   });
   if(stage===1&&q.kind==='planet-order'){
     updatePlanetOrder();
@@ -102,4 +133,8 @@ function render(){
 document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>chooseLevel(b.dataset.level));
 $('allStories').onclick=library;$('restartStory').onclick=()=>start(active.id);
 window.addEventListener('pagehide',stopVoice);shelf();
-const params=new URLSearchParams(location.search);chooseLevel(params.get('level'));if(findStory(params.get('story')))start(params.get('story'));
+const params=new URLSearchParams(location.search);chooseLevel(params.get('level'));const saved=readMark()
+if(findStory(params.get('story'))){
+ if(saved&&saved.id===params.get('story')&&(!params.has('level')||saved.level===level))resume(saved)
+ else start(params.get('story'))
+}else showMark();

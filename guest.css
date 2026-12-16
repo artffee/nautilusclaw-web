@@ -1,0 +1,17 @@
+#family-tools{font:600 15px/1.45 system-ui,sans-serif;background:#f1eddb;color:#113e41;padding:4px 4vw;border-bottom:1px solid #aebfb7;position:relative;z-index:3}
+#family-tools summary{cursor:pointer;min-height:36px;padding:7px 0;max-width:1100px;margin:auto}
+#family-tools>div{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0 16px}
+#family-tools button,#family-tools a{cursor:pointer;font:inherit;background:white;color:#113e41;min-height:44px;border:1px solid #456a66;padding:10px 13px;border-radius:13px;text-decoration:none}
+#family-tools p{margin:4px 0;width:100%;font-size:15px;color:inherit}
+#family-tools button[aria-pressed=true]{color:white;background:#164942}
+html.nc-space body :is(p,h1,h2,h3,h4,li,a,summary,label,button,span,select,small,strong){font-family:Verdana,Arial,sans-serif!important;letter-spacing:.045em!important;word-spacing:.1em!important;line-height:1.65!important;overflow-wrap:anywhere}
+html.nc-big body :is(p,li,label,summary,button,select,.story-copy,.lead,.fine,small){font-size:max(21px,1.22rem)!important;overflow-wrap:anywhere}
+html.nc-big body :is(.tray,#board) button{font-size:17px!important}
+html.nc-contrast body,html.nc-contrast body :is(header,main,article,section,footer,aside,details,div,p,h1,h2,h3,h4,span,em,small,strong,label,summary,li){color:#071e23!important;background-color:#fff!important;background-image:none!important;border-color:#102c39!important}
+html.nc-contrast body :is(button,select,a){color:#061e25!important;background:#fff!important;border:2px solid #061e25!important;text-decoration:underline}
+html.nc-contrast body :is(button[aria-pressed=true],button.correct,button.lit,button.flash,.won,.tile.wall){color:white!important;background:#123d47!important}
+html.nc-contrast body button.flash{outline:5px solid #d34b08!important}
+html.nc-contrast body button:disabled{opacity:.8}
+body :focus-visible{outline:3px solid #a93408!important;outline-offset:3px;box-shadow:0 0 0 3px #fff!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{#family-tools{display:none!important}}
