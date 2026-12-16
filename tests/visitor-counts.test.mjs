@@ -47,3 +47,12 @@ test('malformed storage fails closed',()=>{
   assert.equal(readConsent(store),null);
   assert.equal(analyticsContext(production,{},store).allowed,false);
 });
+
+test('guest and private routes never count even with previous adult consent',()=>{
+ const store=storage();writeConsent(store,'accepted');
+ for(const pathname of ['/','/moon','/moon-bg','/adventure','/stories','/learn','/recap','/app','/parent','/billing','/login']){
+  const page={...production,pathname};
+  assert.equal(analyticsContext(page,{},store).allowed,false);
+  assert.equal(sanitizePageview({type:'pageview'},page),null);
+ }
+});
