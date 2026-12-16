@@ -120,3 +120,12 @@ shelf(false)
 const requested=worlds.findIndex(w=>w.id===location.hash.slice(1))
 if(location.hash==='#cards')cards()
 else if(requested>=0){const card=root.querySelectorAll('.world')[requested];card.scrollIntoView();card.querySelector('button').focus({preventScroll:true})}
+
+if(typeof document.addEventListener==='function')document.addEventListener('click',event=>{
+ const link=event.target.closest('a')
+ if(!link||link.pathname!==location.pathname||link.hash!=='#cards'||event.metaKey||event.ctrlKey||event.shiftKey)return
+ event.preventDefault()
+ const panel=link.closest('details')
+ if(panel)panel.open=false
+ cards()
+})
