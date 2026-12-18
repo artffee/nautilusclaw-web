@@ -1,0 +1,22 @@
+*{box-sizing:border-box}body{margin:0;background:#fbf5e9;color:#133e3f;font:18px/1.55 system-ui,sans-serif}
+header,main,footer{max-width:980px;margin:auto;padding:18px 5vw}
+header,.line{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+a{color:inherit;font-weight:700}header a:first-child{text-decoration:none}
+h1,h2,h3{line-height:1.12;letter-spacing:-.03em;margin:10px 0}
+h1{font:bold clamp(38px,6vw,68px)/1.04 Georgia,serif}h2{font-size:30px}h3{font-size:24px}
+small{font-weight:740}p{margin:12px 0}
+button,summary{font:inherit;font-weight:650;cursor:pointer;min-height:44px;background:white;border:1px solid #457773;color:inherit;padding:9px 16px;border-radius:20px;margin:4px 5px 4px 0}
+button:hover{border-color:#ce5429}.hot,[aria-pressed=true]{color:white;background:#114e4c}
+.line{justify-content:flex-start}.intro{padding:14px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 22px}
+.world,.reader,.puzzle{padding:22px;border-radius:24px;background:#d8ece6;break-inside:avoid}
+.world:nth-child(4n+2){background:#f9e6aa}.world:nth-child(4n+3){background:#fbd8c6}.world:nth-child(4n){background:#e5e0fb}
+.icon{display:block;font:52px/1.1 Georgia,serif}.world strong{display:block}
+.reader{background:#fffefa;max-width:720px;margin:auto;padding:clamp(16px,4vw,36px);font-size:1.12em}
+.choice{display:block;text-align:left;width:100%;margin:12px 0}
+#pages{scroll-margin:15px}.puzzle,details{margin:22px 0}#status{position:sticky;bottom:0;background:#113f41;color:white;border-radius:16px}#status:not(:empty){padding:12px}
+footer{font-size:16px}
+@media(max-width:670px){.grid{grid-template-columns:1fr}header,main{padding:10px 4vw}button{padding:9px 12px}.line{gap:4px}}
+@media print{header,footer,.line,button,summary,.intro,#status,main>p,main>h1,main>small{display:none!important}
+body,.world,.reader,.puzzle{font:12pt/1.35 Georgia,serif;background:white;color:black}
+main,.reader{padding:0}.grid{display:block}.world{display:inline-block;vertical-align:top;width:48%;margin:1%;border:1px dashed;padding:12px;background:white!important;border-radius:0}.world h3{font-size:15pt}.reader{break-inside:auto}}
