@@ -17,3 +17,5 @@ footer{margin-top:22px}dialog{border:none;border-radius:22px;width:min(440px,94%
 dialog::backdrop{background:#00131ddd}form{float:right}video{width:100%;max-height:42vh;border-radius:16px}
 input,select{max-width:100%;background:white;margin:6px 0}label{display:block}dialog section button{margin:5px 5px 5px 0}
 @media(max-width:750px){main{display:block;padding:0 6vw 26px}.sea{max-width:310px;margin:auto}svg{height:clamp(155px,28vh,245px)}header{padding:10px 4vw;font-size:15px}header button{padding:6px 9px}footer{margin-top:15px}p{margin:12px 0}}
+
+footer a{color:#93e5d4}dialog{overflow-wrap:anywhere}button{white-space:normal}

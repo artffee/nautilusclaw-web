@@ -1,6 +1,6 @@
 const el=id=>document.getElementById(id)
 const panel=el('panel'),box=el('inside'),tts=window.speechSynthesis
-let bg=typeof location==='undefined'?navigator.language.startsWith('bg'):location.pathname.startsWith('/moon-bg'), step=0, hero=0, place=0, choice=0, age=1, stream, pin='', timer, paused=false, ending=0, online=false
+let bg=typeof location==='undefined'?navigator.language.startsWith('bg'):location.pathname.startsWith('/moon-bg'), step=0, hero=0, place=0, choice=0, age=1, stream, pin='', timer, paused=false, ending=0
 const t=(en,bu)=>bg?bu:en
 function add(tag,label,parent=box){
  const node=document.createElement(tag);node.textContent=label;parent.append(node);return node
@@ -31,7 +31,7 @@ function render(){
  if(paused)return page(t('Time to rest','Време за почивка'),t('A grown-up can start another story.','Помоли възрастен за още една приказка.'))
  if(!step){
  page(t('Who’s still awake?','Кой още не спи?'),t('I’m Pip. The moon lost its lullaby. Pick a friend to help me find it.','Аз съм Пип. Луната изгуби приспивната си песен. Избери ми помощник.'))
- ;[t('Pip the octopus','Октоподът Пип'),t('Lulu the turtle','Костенурката Лулу'),t('Bo the whale','Китът Бо')].forEach((label,i)=>act(label,()=>{hero=i;online=false;ending=i%2;go(1)}))
+ ;[t('Pip the octopus','Октоподът Пип'),t('Lulu the turtle','Костенурката Лулу'),t('Bo the whale','Китът Бо')].forEach((label,i)=>act(label,()=>{hero=i;ending=i%2;go(1)}))
  }else if(step===1){
  page(t('A silver thread','Сребърна нишка'),t(who+' found a silver thread of music in the waves. Where did it lead?',who+' откри сребърна нишка от музика сред вълните. Накъде водеше тя?'))
  ;[t('The shell garden','Градината с миди'),t('The blue cave','Синята пещера')].forEach((label,i)=>act(label,()=>{place=i;go(2)}))
@@ -45,8 +45,8 @@ function render(){
  act(t('Try the other sound','Да опитаме другия звук'),()=>{choice=1-choice;render()})
  }else{
  const answer=[ '',t('Three notes! ','Три ноти! '),place?t('The cave wall answered. ','Стената на пещерата отвърна. '):t('The hard shells reflected the sound. ','Твърдите черупки отразиха звука. ')][age]
- page(t('Goodnight, ','Лека нощ, ')+who,answer+t('The moon tucked the last '+(choice?'tap':'note')+' under its pillow. ','Луната скри '+(choice?'последния удар':'последната нота')+' под възглавницата си. ')+(ending?t('One by one, the stars closed their eyes.','Една по една звездите затвориха очи.'):t('The sea pulled up a blanket of foam and fell asleep.','Морето се зави с одеяло от пяна и заспа.'))+(online?t('\nAI selected this ending.','\nФиналът е избран от ИИ.'):''))
- act(t('Visit a different place','Към друго място'),()=>{online=false;ending=hero%2;go(1)})
+ page(t('Goodnight, ','Лека нощ, ')+who,answer+t('The moon tucked the last '+(choice?'tap':'note')+' under its pillow. ','Луната скри '+(choice?'последния удар':'последната нота')+' под възглавницата си. ')+(ending?t('One by one, the stars closed their eyes.','Една по една звездите затвориха очи.'):t('The sea pulled up a blanket of foam and fell asleep.','Морето се зави с одеяло от пяна и заспа.')))
+ act(t('Visit a different place','Към друго място'),()=>{ending=hero%2;go(1)})
  }
 }
 el('lang').onclick=()=>{bg=!bg;go(step)}
@@ -86,7 +86,6 @@ function controls(){
  })
  add('p',t('Colour hunt · Hold an object in the centre. Only the centre colour is sampled. No photo is saved or sent.','Лов на цветове · Поставете предмет в центъра. Измерваме само цвета в средата. Не записваме и не изпращаме снимки.'))
  button(t('Start camera once','Включи камерата веднъж'),camera)
- if(step===3)aiOption()
 }
 async function camera(){
  open(t('Find a colour','Открий цвят'))
@@ -108,22 +107,6 @@ async function camera(){
  })
  button(t('Stop camera','Спри камерата'),()=>{stop();panel.close()})
  }catch{stop();if(video.isConnected){video.remove();add('p',t('Camera unavailable. Can you spot something blue?','Камерата е недостъпна. Виждаш ли нещо синьо?'))}}
-}
-function aiOption(){
- add('p',t('Optional AI preview · Sends only the friend, place and sound choices to the server and AI provider to pick a written ending. Requires a private adult access code.','По желание · За избор на написан финал изпращаме до сървъра и доставчика на ИИ само избрания герой, място и звук. Нужен е частен код за възрастни.'))
- const key=add('input','',add('label',t('Preview code','Код за достъп')));key.type='password';key.autocomplete='off'
- const msg=add('p','')
- const b=button(t('Choose with AI','Избери с ИИ'),async()=>{
- if(!key.value)return
- b.disabled=true
- try{
- const response=await fetch('/api/moon',{method:'POST',credentials:'omit',headers:{Authorization:'Bearer '+key.value,'Content-Type':'application/json'},body:JSON.stringify({hero,place,choice}),signal:AbortSignal.timeout(9000)})
- const data=await response.json()
- if(!response.ok||![0,1].includes(data.ending))throw Error()
- if(panel.open&&b.isConnected){ending=data.ending;online=true;panel.close();go(4)}
- }catch{msg.textContent=t('AI unavailable. The regular story still works.','ИИ е недостъпен. Приказката продължава и без него.')}
- finally{key.value='';b.disabled=false}
- })
 }
 function leave(){stop();panel.close()}
 window.addEventListener('pagehide',leave)

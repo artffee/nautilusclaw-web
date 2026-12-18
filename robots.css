@@ -1,0 +1,47 @@
+*{box-sizing:border-box}body{margin:0;color:#122f38;background:#faf5e8;font:17px/1.4 system-ui,sans-serif}
+header,main{max-width:1000px;padding:14px 22px;margin:auto}header,.bar,.buttons,.ages,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+a{color:inherit;font-weight:700;text-underline-offset:4px}header a:first-child{text-decoration:none;letter-spacing:-.7px;font-size:20px}
+button,select{cursor:pointer;touch-action:manipulation;min-height:44px;background:#fffdf6;color:inherit;border:2px solid #183842;border-radius:14px;font:inherit;font-weight:720;padding:8px 14px;box-shadow:0 3px #183842}
+button:hover:enabled{background:#ffdf89}button:active:enabled{transform:translateY(2px);box-shadow:none}
+:focus-visible{outline:4px solid #e26b38;outline-offset:3px}button:disabled{opacity:.55;cursor:default}
+h1,h2,p{margin:0}h1{font:bold clamp(36px,5vw,58px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:4px 0 16px}
+small,.tag{font:800 13px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1px}
+.ages{gap:4px;font-size:15px}.ages button{padding:5px 12px;border:0;box-shadow:none;background:none}
+.ages [aria-pressed=true],.primary{background:#ffbd45}
+.bar{margin-bottom:20px}
+#workshop{border:2px solid #163640;border-radius:26px;overflow:hidden;background:#fffdf6;display:grid;grid-template-columns:45% 55%;box-shadow:0 6px #163640}
+#stage{min-height:380px;color:#fffbdf;background-color:#10444c;background-image:linear-gradient(#b3f2de14 1px,transparent 1px),linear-gradient(90deg,#b3f2de14 1px,transparent 1px);background-size:27px 27px;display:grid;align-content:center;justify-items:center;gap:12px;padding:20px;position:relative}
+#stage>svg{width:min(100%,300px);max-height:335px;filter:drop-shadow(0 6px 1px #041e2570)}
+#desk{padding:clamp(16px,3vw,34px);display:flex;flex-direction:column;justify-content:center;gap:16px;min-width:0}
+h2{font-size:clamp(22px,3vw,30px);letter-spacing:-.04em;line-height:1.13}
+#mission{color:#17665c}#hint{font-weight:680;min-height:1.4em}
+.buttons{justify-content:flex-start}.tray{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
+.tray button{padding:4px;display:grid;place-items:center;min-width:0;min-height:65px}
+svg{display:block;width:100%;height:auto}.tray svg{max-height:125px}
+#stage .board{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;width:min(100%,300px)}
+.board button,.tile{display:grid;place-items:center;background:#f6f1dc;color:#133842;aspect-ratio:1;padding:2px;border-radius:10px;font-size:26px;min-width:0}
+.board .lit{background:#ffe287}.tile.wall{background:#09343c;color:#87acae}
+#stage .target{background:#fff6d8;border:2px dashed #ba8f46;border-radius:16px;width:110px;padding:6px;max-height:84px}
+#stage .finished{animation:hop .65s ease-out}
+@keyframes hop{50%{transform:translateY(-13px) rotate(4deg)}}
+#collection{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+#collection button{padding:6px;background:#fff8df;font-size:13px;width:85px}
+footer{padding:22px 0;font-size:15px}
+#stage .memory{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(240px,95%)}
+.memory button:disabled{opacity:1}.memory button{font-size:34px;background:#ceeae0}.memory .flash{background:#ffbd45;transform:scale(1.05);outline:3px solid white}
+@media(max-width:680px){
+ header,main{padding:10px 14px}body{font-size:15px}header a:first-child{font-size:17px}
+ #workshop{display:block}#stage{min-height:218px;padding:12px;gap:6px}
+ #stage>svg{max-height:205px;width:200px}#stage .board{max-width:230px}
+ .bar{margin-bottom:12px;gap:6px}select{width:100%}.ages{width:100%;justify-content:center}
+ h1{margin-bottom:10px}#desk{gap:10px}.tray{gap:7px}.tray svg{max-height:80px}
+ #stage .target{position:absolute;right:9px;top:10px;width:21%;max-height:65px}
+ #stage:has(.target)>svg:last-of-type{transform:translateX(-10%)}
+ #stage .memory{max-width:205px}.buttons button{padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#stage .target{transform:none}
+.tray small{font-size:clamp(10px,2.4vw,12px);letter-spacing:0;overflow-wrap:anywhere;max-width:100%}
+#stage .board .tile{line-height:1;font-size:clamp(18px,5vw,25px)}
+#collection:empty{display:none}
+@media(min-width:681px){#stage .target{width:140px}}
