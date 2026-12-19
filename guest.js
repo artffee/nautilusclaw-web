@@ -18,6 +18,12 @@ const cards=document.createElement('a')
 cards.href=bg?'/discover-bg#cards':'/discover#cards'
 cards.textContent=t('Printable cards','Карти за печат')
 row.append(cards)
+if(!bg&&location.pathname!='/junior'){
+ const junior=document.createElement('a')
+ junior.href='/junior'
+ junior.textContent='NEMO Junior'
+ row.append(junior)
+}
 const status=document.createElement('p');status.setAttribute('role','status')
 const cacheName='nautilus-guest-v1'
 async function download(){

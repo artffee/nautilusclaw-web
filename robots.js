@@ -164,4 +164,4 @@ Array.from($('ages').children).forEach((b,i)=>b.onclick=()=>{
  begin(mode)
 })
 $('reset').onclick=()=>begin(mode)
-begin(0)
+begin(globalThis.location?.hash==='#studio'?6:0)

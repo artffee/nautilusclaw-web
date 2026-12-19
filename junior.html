@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEMO Junior · Learning submarine | NautilusClaw Kids</title>
+<meta name="description" content="Meet a talking robot octopus, solve daily math, letter and science missions, and make a printable adventure. Free for ages 3–12.">
+<link rel="canonical" href="https://nautilusclaw.com/junior"><link rel="icon" href="/favicon.svg">
+<link rel="stylesheet" href="/junior.css"><script type="module" src="/junior.mjs"></script>
+</head><body>
+<header><a href="/" class="brand"><img src="/favicon.svg" width="32" height="32" alt="">NautilusClaw <small>Kids</small></a><button id="parents">Grown-ups</button></header>
+<main><div class="deck">
+<section class="sea" aria-label="NEMO Junior’s submarine">
+<div class="plate"><span>✦</span> NEMO JUNIOR <span>✦</span></div>
+<button id="nemo" aria-label="Say hello to NEMO Junior">
+<svg viewBox="0 0 460 430" aria-hidden="true">
+<defs>
+<radialGradient id="glass" cx=".5" cy=".2" r=".77"><stop stop-color="#65d6cd"/><stop offset=".54" stop-color="#16879a"/><stop offset="1" stop-color="#073349"/></radialGradient>
+<linearGradient id="gold" x2=".28" y2="1"><stop stop-color="#fff3ba"/><stop offset=".2" stop-color="#efb95e"/><stop offset=".47" stop-color="#a15b29"/><stop offset=".7" stop-color="#f8ce78"/><stop offset="1" stop-color="#945126"/></linearGradient>
+<radialGradient id="shell" cx=".32" cy=".16" r=".83"><stop stop-color="#fff6bb"/><stop offset=".26" stop-color="var(--shine)"/><stop offset=".76" stop-color="var(--metal)"/><stop offset="1" stop-color="#582c27"/></radialGradient>
+<linearGradient id="visor" x2="0" y2="1"><stop stop-color="#235465"/><stop offset=".6" stop-color="#092b3c"/><stop offset="1" stop-color="#041d30"/></linearGradient>
+<clipPath id="window"><circle cx="230" cy="214" r="189"/></clipPath>
+<g id="fish"><path d="M0 0Q15-12 30 0Q15 12 0 0L-10 7V-7Z"/><circle cx="23" cy="-1" r="1.5" fill="#b3f2d8"/></g>
+</defs>
+<circle cx="230" cy="214" r="208" fill="#0c2531" stroke="#051e29" stroke-width="8"/>
+<circle cx="230" cy="214" r="200" stroke="url(#gold)" stroke-width="20" fill="url(#glass)"/>
+<g id="rivets"></g>
+<g clip-path="url(#window)">
+<path d="M90 0H142L222 379ZM172 0H300L250 380ZM330 0H390L305 265Z" fill="#dbfff6" opacity=".14"/>
+<g fill="#07475b" opacity=".64"><use href="#fish" transform="translate(85 134) scale(.8)"/><use href="#fish" transform="translate(108 111) scale(.48)"/><use href="#fish" transform="translate(367 172) scale(-.84 .84)"/><use href="#fish" transform="translate(383 153) scale(-.46 .46)"/></g>
+<g id="bubbles" fill="none" stroke="#d0fff4" opacity=".55"></g>
+<path d="M10 280Q140 370 222 365T460 285V440H10Z" fill="#0b4756"/>
+<path d="M0 405Q181 327 460 379V440H0Z" fill="#082f40"/>
+<g stroke="#21958a" stroke-width="9" stroke-linecap="round" fill="none"><path d="M102 395Q47 317 68 247M85 367Q71 317 102 284M354 382Q389 327 372 271M374 344L403 302"/></g>
+<g id="pilot">
+<g id="arms"></g>
+<path d="M230 121V75" stroke="#152f38" stroke-width="11"/><path d="M230 118V75" stroke="url(#gold)" stroke-width="6"/>
+<circle cx="230" cy="71" r="16" fill="url(#gold)" stroke="#523520" stroke-width="3"/><circle cx="230" cy="71" r="10" fill="#89fff1"/>
+<g stroke="#522f22" stroke-width="4" fill="url(#gold)"><rect x="104" y="169" width="252" height="66" rx="27"/><rect x="148" y="227" width="164" height="70" rx="35"/>
+<path d="M119 210C114 67 346 67 341 210L337 228C330 285 132 285 123 228Z" fill="url(#shell)"/></g>
+<path d="M157 144Q187 108 245 116" stroke="#fff4c2" stroke-width="7" stroke-linecap="round" opacity=".72" fill="none"/>
+<rect x="133" y="151" width="194" height="105" rx="49" fill="url(#gold)" stroke="#63371e" stroke-width="4"/>
+<rect x="140" y="158" width="180" height="91" rx="43" fill="url(#visor)" stroke="#152c31" stroke-width="3"/>
+<path d="M154 182Q165 159 226 165" fill="none" stroke="#82c7ca" stroke-width="4" opacity=".55"/>
+<g id="eyes" fill="#75fff0"><ellipse cx="187" cy="200" rx="13" ry="19"/><ellipse cx="273" cy="200" rx="13" ry="19"/><g fill="white"><circle cx="183" cy="191" r="5"/><circle cx="269" cy="191" r="5"/></g></g>
+<path id="mouth" d="M216 218Q230 235 244 218" stroke="#8fffe9" stroke-width="5" stroke-linecap="round" fill="none"/>
+<g fill="#f99776"><ellipse cx="170" cy="220" rx="8" ry="3"/><ellipse cx="290" cy="220" rx="8" ry="3"/></g>
+<circle cx="230" cy="279" r="19" fill="url(#gold)" stroke="#583924" stroke-width="3"/><circle cx="230" cy="279" r="14" fill="#164754"/><path d="M230 266L234 279L230 292L226 279Z" fill="#ffe4a0" transform="rotate(35 230 279)"/>
+<g id="hat"></g></g></g></svg></button>
+<div class="toolbar"><button id="read">▶ Read aloud</button><button id="style">Customize</button></div>
+</section>
+<section class="console"><div class="top"><button id="back" hidden>← Deck</button><label>Age <select id="age"><option>3–5</option><option selected>6–8</option><option>9–12</option></select></label><button id="log">My log</button></div>
+<div id="screen"></div><p id="feedback" role="status"></p><span id="audio" role="status"></span>
+<noscript>Turn on JavaScript to play with NEMO Junior.</noscript></section></div>
+<footer>Free guest play · No name, account or microphone needed. <a href="/guide#privacy">Privacy</a></footer>
+</main><dialog id="settings"><form method="dialog"><button class="close">Close ×</button></form><h2>For grown-ups</h2>
+<p>NEMO uses written stories and hints. Read-aloud uses a voice installed on this device. No conversations are stored.</p>
+<label><input id="save" type="checkbox"> Keep progress on this device</label><p id="storage"></p><button id="erase">Clear Junior progress</button>
+<h3>Optional voice commands</h3><p>Only on supported devices with English recognition installed. Enable for this visit, then tap Speak to say “one”, “two” or “three” during a puzzle. The microphone stops after one answer. Tap choices work everywhere.</p>
+<button id="voice">Enable on-device commands</button><p id="support" role="status"></p></dialog>
+</body></html>
