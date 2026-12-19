@@ -37,7 +37,7 @@ function read(){
  if(window.speechSynthesis){speechSynthesis.onvoiceschanged=()=>{speechSynthesis.onvoiceschanged=null;if(speechSynthesis.getVoices().some(local)){$('audio').textContent='Voice ready. Tap Read aloud.'}}}
  return}
  $('audio').textContent='';
- const text=[...screen.querySelectorAll('h1,p,.signal,.story,.journal li,.row:not(.voy-nav) button,.choices button')].map(e=>e.innerText).concat($('feedback').innerText).join('\n')
+ const text=[...screen.querySelectorAll('h1,p,.signal,.story,.journal li,#screen > strong,.row:not(.voy-nav) button,.choices button')].map(e=>e.innerText).concat($('feedback').innerText).join('\n')
  const chunks=text.match(/[^\n]{1,140}(?:\s|$)|[^\n]{1,140}/g)||[]
  function next(){
   if(!chunks.length)return stop()
@@ -152,20 +152,21 @@ function journey(i,step=0,solved=false){
   if(!solved)track('puzzles',q.letter);face('happy')
   if(step===2){if(!solved)track('missions');trip.discover(i)}
   else $('feedback').textContent='You found a clue!'
-  solved=true;btn(step===2?'Read the ending →':'Continue →',()=>journey(i,step+1),$('feedback'))
+  solved=true;btn(step===2?'Read the ending →':'Continue →',()=>{if(step===2)track('stories');journey(i,step+1)},$('feedback'))
  },g))
  btn('Back to story missions',expeditions,row())
 }
 function log(){
  const day=daily().day,book=(state.book||[]).filter(r=>r.day>day-7&&r.day<=day)
  const week=total(book,day),m=week.missions
- const line=r=>r.missions+' missions · '+r.puzzles+' puzzles solved · '+r.stories+' stories started'
+ const count=(n,one,many=one+'s')=>n+' '+(n===1?one:many)
+ const line=r=>count(r.missions,'mission')+' · '+count(r.puzzles,'puzzle')+' solved · '+count(r.stories,'story','stories')+' started'
  const badges=[m&&'Explorer',week.letters.length&&'Letter finder',week.stories&&'Story maker',week.puzzles>=3&&'Puzzle detective'].filter(Boolean)
  show('Captain’s log · Last 7 days','My discoveries','I’ve helped NEMO '+m+(m===1?' time':' times')+' in the last seven days.',log)
  el('strong',line(week))
  if(week.letters.length)el('p','Letters I practiced · '+week.letters.join('   '))
  if(badges.length)el('p','✦ '+badges.join('  ·  '),screen,'paper')
- el('p','All-time deck log · '+state.done.length+' different short missions · '+state.tales+' stories made')
+ el('p','Short missions and story workshop · '+count(state.done.length,'unique puzzle')+' · '+count(state.tales,'story','stories')+' made')
  worlds.forEach((w,i)=>{const items=topics.filter((t,j)=>state.done.includes(state.age*16+i*4+j));if(items.length)el('div',w+' — '+items.join(', '))})
  el('h2','Recent visits')
  const list=el('ol','',screen,'journal')
