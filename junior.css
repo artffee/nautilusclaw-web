@@ -13,3 +13,17 @@ button.lit,button.lit:hover{color:white;background:#9c321c;transform:scale(1.1)}
 /* Reserve the space used by the offline toolbar and the first screen while modules load. */
 @media screen{body:not(:has(> #family-tools)){padding-top:45px}#screen:empty{min-height:570px}}
 @media screen and (max-width:780px){#screen:empty{min-height:528px}}
+.harbour{position:relative;overflow:hidden;border-radius:20px;perspective:700px}
+.harbour svg{width:100%;height:auto;display:block}
+.harbour svg,.harbour .port{transition:transform .75s ease-in-out}
+.harbour.turn svg{transform:rotateY(180deg)}
+.harbour.turn .decal,.harbour.turn text{transform-box:fill-box;transform-origin:center;transform:scaleX(-1)}
+.harbour .port{position:absolute;top:56.2%;width:10%;height:25%;transform:translate(-50%,-50%);border:0;background:transparent;min-height:0;padding:0;border-radius:50%}
+.harbour.turn .port{left:calc(100% - var(--x))!important}
+.harbour .port:enabled:hover,.harbour .port:focus-visible{transform:translate(-50%,-50%);background:#fff5;outline:3px solid white}
+.dock{margin:12px 0 18px}.dock .row button{padding:7px 8px;font-size:14px}.dock small{display:block;text-align:center}
+.paper{background:#e8f3e8;border:1px solid #a9cab5;border-radius:18px;padding:16px;margin:16px 0}.paper p{margin:6px 0}.paper .row{margin-bottom:0}.journal{padding:0;list-style:none}.journal li{padding:9px 0;border-bottom:1px solid #bbccc4}.journal strong{display:block}
+@media print{body.card-print #screen>*:not(.paper),body.card-print #screen>.paper .row,body.card-print #screen>.paper small{display:none!important}body .deck,body #screen{overflow:visible}body .journal li{font-size:11pt;padding:4px}body #screen h1{font-size:24pt}body main{width:100%}.paper{break-inside:avoid}body .console{font-size:12pt}.journal strong{display:inline;margin-right:8px}}
+.harbour button.port{border:0!important;background:transparent!important;min-height:0!important;padding:0!important}
+.harbour button.port:focus-visible,.harbour button.port:enabled:hover{box-shadow:0 0 0 3px #fff,0 0 14px #ffe793}
+@media print{body:has(.journal) #screen *{font-size:11pt!important;line-height:1.3!important;letter-spacing:normal!important;word-spacing:normal!important}body:has(.journal) #screen h1{font-size:22pt!important}body:has(.journal) #screen h2{font-size:16pt!important}}

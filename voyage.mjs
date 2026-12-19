@@ -1,12 +1,14 @@
+import {ship} from './ship.mjs'
+import {hands} from './captain.mjs'
 import {charts,clues,roomCount,audioPattern} from './voyage-core.mjs'
-export function voyage({state,show,btn,el,row,grid,face,save,home,screen,link,read,build}){
+export function voyage({track,card,state,show,btn,el,row,grid,face,save,home,screen,link,read,build}){
  const $=id=>document.getElementById(id),day=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000};
- let bg=state.bg===true,active=()=>hub(),round=0,context,timers=[];
+ let won=false,bg=state.bg===true,active=()=>hub(),round=0,context,timers=[];
  const tr=(en,bu)=>bg?bu:en;
  const data=()=>state.voyage??={stamps:[],history:[],decor:0,pet:0,records:[],limit:0};
  function clear(){timers.forEach(clearTimeout);timers=[]}
  function open(tag,title,desc,view){
-  clear();show(tag,title,desc,view);active=view;screen.lang=bg?'bg':'en';
+  won=false;clear();show(tag,title,desc,view);active=view;screen.lang=bg?'bg':'en';
   const r=row();r.classList.add('voy-nav');
   btn(tr('Cabins','Каюти'),hub,r);btn(tr('Passport','Паспорт'),passport,r);
   btn(bg?'English':'Български',()=>{bg=!bg;state.bg=bg;save();active()},r)
@@ -19,21 +21,28 @@ export function voyage({state,show,btn,el,row,grid,face,save,home,screen,link,re
   face('happy');save()
  }
  function win(id,txt){
-  record(id);info(txt+' '+tr('Stamp earned!','Нов печат!'));btn(tr('Visit my submarine','Към подводницата'),hub,$('feedback'))
+  if(!won&&id>=8&&id<=14)track('puzzles')
+  won=true
+  const fresh=!data().stamps.includes(id),before=roomCount(data().stamps)
+  record(id)
+  const more=roomCount(data().stamps)>before
+  info(txt+' '+(more?tr(['','Aquarium open!','Pet bay open!','Observatory open!'][before],['','Аквариумът е отворен!','Роботите са тук!','Обсерваторията е отворена!'][before]):fresh?tr('Stamp earned!','Нов печат!'):tr('Welcome back!','Добре дошли!')));btn(tr('Visit my submarine','Към подводницата'),hub,$('feedback'))
  }
  function hub(){
   const v=data(),n=roomCount(v.stamps);
   open(tr('NEMO Junior · Voyage','НЕМО Джуниър · Плаване'),tr('My submarine','Моята подводница'),tr('Solve a mystery or play a new game to open each cabin.','Реши загадка или завърши нова игра, за да отключиш каюта.'),hub)
-  btn(tr('Today’s secret mission →','Тайната мисия днес →'),()=>secret(),screen,'primary');
-  const g=grid();
+
   const rooms=[['🧭',tr('Bridge','Мостик'),atlas],['🐠',tr('Aquarium','Аквариум'),tank],['🤖',tr('Pet bay','Роботи'),pet],['🔭',tr('Observatory','Обсерватория'),planet]];
+  ship({state,el,btn,screen,save,tr,rooms,n})
+  btn(tr('Today’s secret mission →','Тайната мисия днес →'),()=>secret(),screen,'primary')
+  const g=grid()
   rooms.forEach(([icon,name,fn],i)=>{let b=btn(icon+' '+name+(i<n?'':' · '+i+' '+tr('★','★')),fn,g,'choice');b.disabled=i>=n});
-  btn(tr('Play games','Към игрите'),games,row());btn(tr('Bedtime story','За лека нощ'),bedtime,screen);
+  btn(tr('Play games','Към игрите'),games,row());btn(tr('Bedtime story','За лека нощ'),()=>{track('stories');bedtime()},screen);
   el('p',tr('Cabins open','Отключени каюти')+' · '+n+'/4  ·  '+v.stamps.length+' ★',screen,'note')
  }
  function atlas(){open(tr('Bridge','Мостик'),tr('Chart a course','Избери посока'),tr('Three clues await in every world.','Във всеки свят те чакат три улики.'),atlas);const g=grid();charts.forEach((w,i)=>btn(w[2]+' '+w[+bg]+(data().stamps.includes(i)?' ✓':''),()=>secret(i),g,'choice'))}
- function secret(i=day()%8,step=0,seed=day(),route=-1){
-  const w=charts[i],obj=w[3+Number(bg)],view=()=>secret(i,step,seed,route),title=w[+bg];
+ function secret(i=day()%8,step=0,seed=day(),route=-1,solved=false){
+  const w=charts[i],obj=w[3+Number(bg)],view=()=>secret(i,step,seed,route,solved),title=w[+bg];
   if(route<0){
    open(tr('Secret mission','Тайна мисия'),title,tr('A strange echo! We’re looking for '+obj+'. Which trail should we follow?','Чува се странно ехо! Търсим '+obj+'. Коя следа ще последваме?'),view);
    btn(tr('Follow the bubbles','По мехурчетата'),()=>secret(i,0,seed,0),row());btn(tr('Follow the melody','По мелодията'),()=>secret(i,0,seed,1),row());return
@@ -41,13 +50,15 @@ export function voyage({state,show,btn,el,row,grid,face,save,home,screen,link,re
   if(step===3){
    open(tr('Mystery solved','Загадката е решена'),tr('You found it!','Успя!'),tr('The '+(route?'melody':'bubble trail')+' led us to '+obj+'. You guided the rescue team home. Draw what happens next.','По '+(route?'мелодията':'мехурчетата')+' открихме '+obj+'. Ти върна екипа у дома. Нарисувай какво става после.'),view);
    if(!data().history.includes(seed))data().history=[seed,...data().history].slice(0,7);
-   win(i,title+' ✓');btn(tr('Print certificate','Отпечатай грамота'),certificate,row());return
+   win(i,title+' ✓');card(tr(hands[i],'Нарисувай карта на света „'+title+'“. Скрий находката и дай две подсказки на приятел.'),bg);btn(tr('Print certificate','Отпечатай грамота'),certificate,row());return
   }
   const q=clues(i,state.age,seed+i+route,bg)[step];
   open(title+' · '+(step+1)+'/3',q.q,[tr('Power the searchlight.','Включи прожектора.'),tr('Check the field guide.','Провери в справочника.'),tr('Decode the beacon.','Разчети сигнала.')][step],view);
   el('div',q.art,screen,'signal');const g=row();
   q.choices.forEach(c=>btn(c,()=>{if(c!==q.answer){face('think');info(q.hint);return}
-   face('happy');g.querySelectorAll('button').forEach(b=>b.disabled=true);info(tr('Correct! The signal is clearer.','Точно така! Сигналът е по-ясен.'));btn(tr('Continue →','Напред →'),()=>secret(i,step+1,seed,route),$('feedback'))
+   if(!solved)track('puzzles')
+   solved=true
+   face('happy');g.querySelectorAll('button').forEach(b=>b.disabled=true);info(tr('Correct! The signal is clearer.','Точно така! Сигналът е по-ясен.'));btn(tr('Continue →','Напред →'),()=>{if(step===2)track('missions');secret(i,step+1,seed,route)},$('feedback'))
   },g))
  }
  function games(){
@@ -132,7 +143,13 @@ export function voyage({state,show,btn,el,row,grid,face,save,home,screen,link,re
   const w=charts[day()%8];
   open(tr('Bedtime','За лека нощ'),tr('The quiet light','Тихата светлинка'),tr('On the way back from '+w[0]+', NEMO saw one tiny light blinking beneath the waves. A sleepy lanternfish had lost its way.','На връщане от „'+w[1]+'“ НЕМО видя светлинка под вълните. Една сънена рибка се беше изгубила.'),bedtime);
   el('p',tr('NEMO dimmed the lamps. One by one, little lights appeared in the dark. A whole family of lanternfish! The smallest light nestled between two bigger ones. NEMO closed his eyes and the sea rocked them all to sleep.','НЕМО приглуши лампите. В мрака една по една светнаха още светлинки. Цяло семейство рибки! Малката се сгуши между две по-големи. НЕМО затвори очи и морето ги залюля нежно, докато заспаха.'),screen,'story');
-  btn(tr('Read aloud','Прочети на глас'),read,row())
+  btn(tr('Read aloud','Прочети на глас'),read,row());card(tr('Draw the family of lights. Which one would you follow home?','Нарисувай семейството от светлинки. Коя би те отвела у дома?'),bg)
  }
- return {hub,secret,games,passport,clear,enter(value){bg=value;state.bg=bg;save();hub()},reset(){bg=false;clear()}}
+ return {discover(i){
+  const done=state.paths??=[]
+  const fresh=!done.includes(i)
+  if(fresh)done.push(i)
+  save()
+  info(fresh&&done.length===2?'A new sticker is waiting on your submarine!':'Your story is ready!')
+ },hub,secret,games,passport,clear,enter(value){bg=value;state.bg=bg;save();hub()},reset(){bg=false;clear()}}
 }
