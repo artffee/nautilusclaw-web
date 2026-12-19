@@ -43,7 +43,7 @@ function show(tag,title,desc,view){
 const grid=()=>el('div','',screen,'choices'),row=()=>el('div','',screen,'row');
 function home(){
  const d=daily();
- show('Submarine · Main deck',['Hello, Captain!','Ready, explorer?','Ahoy, clever clogs!'][state.mood],state.last===d.day?'Today’s mission is complete. Pick another adventure.':'A signal from '+worlds[d.world]+'! Will you help me solve a '+topics[d.topic].toLowerCase()+' puzzle?',home);
+ show('Submarine · Main deck',['Hello, Captain!','Ready, explorer?','Ahoy, clever clogs!'][state.mood],state.last===d.day?'Today’s mission is complete. Pick another adventure.':'A signal from '+worlds[d.world]+'! Will you help me solve a '+['math','letter','science','pattern'][d.topic]+' puzzle?',home);
  btn(state.last===d.day?'Replay today’s mission  ↗':'Start today’s mission  →',()=>mission(d.world,d.topic,true),screen,'primary');
  let g=grid();
  for(const [icon,label,fn] of [['🪐','Explore worlds',map],['🧠','Brain training',brain],['🐚','Math & letters',school],['🔬','Creative lab',lab],['📖','Make a story',()=>tale()],['⚙️','Build a robot',build]]){
@@ -60,7 +60,7 @@ function mission(w,t,isDaily=false){
  show(worlds[w]+' · '+topics[t],q.prompt,'Pick one answer. Take as long as you like.',()=>mission(w,t,isDaily));
  const g=row(),options=q.choices.map((c,i)=>btn((i+1)+'.  '+c,()=>answer(i),g));
  const controls=row();btn('Hint',hint,controls);if(voice)btn('Speak',listen,controls);
- function hint(){face('think');$('feedback').textContent=['Let’s look together. ','Here’s a clue. ','A clue from my tentacles! '][state.mood]+q.hint}
+ function hint(){face('think');$('feedback').textContent=['Take your time. ','Here’s a clue. ','A clue from my tentacles! '][state.mood]+q.hint}
  function answer(i){
  if(!action)return;stop();$('audio').textContent='';
  if(q.choices[i]!==q.answer){hint();return}
@@ -69,7 +69,7 @@ function mission(w,t,isDaily=false){
  if(!state.done.includes(id))state.done.push(id);
  if(isDaily)state.last=d.day;save();
  const prize=old!==state.done.length&&prizes[old];
- $('feedback').textContent=['You got it! ','Discovery confirmed! ','Eight high-fives! '][state.mood]+q.answer+' is right.'+(prize?' You unlocked the '+prize+'!':'');
+ $('feedback').textContent=['You got it! ','Discovery confirmed! ','Eight high-fives! '][state.mood]+'The answer is '+q.answer+'.'+(prize?' You unlocked the '+prize+'!':'');
  btn('Next mission →',()=>mission((w+(t===3?1:0))%4,(t+1)%4),$('feedback'));if(prize)btn('See my reward',style,$('feedback'));
  }
  action=answer;
