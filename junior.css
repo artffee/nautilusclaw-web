@@ -13,7 +13,7 @@ button.lit,button.lit:hover{color:white;background:#9c321c;transform:scale(1.1)}
 /* Reserve the space used by the offline toolbar and the first screen while modules load. */
 @media screen{#screen:empty{min-height:300px}}
 @media screen and (max-width:780px){#screen:empty{min-height:245px}}
-.harbour{position:relative;overflow:hidden;border-radius:20px;perspective:700px}
+.harbour{position:relative;overflow:hidden;border-radius:20px;perspective:none}
 .harbour svg{width:100%;height:auto;display:block}
 .harbour svg,.harbour .port{transition:transform .75s ease-in-out}
 .harbour.turn svg{transform:rotateY(180deg)}
@@ -58,3 +58,4 @@ summary::-webkit-details-marker{display:none}
  .top{flex-wrap:wrap}.top button,select{min-height:40px}
 }
 @media print{.toolbar,.more{display:none}}
+.harbour svg{animation:none;pointer-events:none}.harbour .port{z-index:1}.harbour .vessel text:not(.decal){display:none}.launch[data-symbol]::before,.landing #nemo::after{font-variant-emoji:text}.landing #nemo::after{content:"▶︎"}.launch[data-symbol]::before{content:"▶︎  " / ""}

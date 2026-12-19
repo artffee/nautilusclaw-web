@@ -91,7 +91,7 @@ function introduce(){
  $('style').textContent=bg?'🤖 Облечи НЕМО':'🤖 Dress NEMO'
  if(young()&&!$('settings').open&&!$('rest').open)speak(instruction||words())
 }
-function teach(text){instruction=text;if(young())speak(text)}
+function teach(text){instruction=text;if(state.auto!==false)speak(text)}
 new MutationObserver(()=>{
  const f=$('feedback')
  if(f.textContent&&young()&&!$('settings').open)speak(f.innerText)
