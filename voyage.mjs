@@ -1,3 +1,4 @@
+import {puddle} from './puddle.mjs'
 import {ship} from './ship.mjs'
 import {hands} from './captain.mjs'
 import {charts,clues,roomCount,audioPattern} from './voyage-core.mjs'
@@ -29,6 +30,7 @@ export function voyage({startButton,teach,guide,track,card,state,show,btn,el,row
   const more=roomCount(data().stamps)>before
   info(txt+' '+(more?tr(['','Aquarium open!','Pet bay open!','Observatory open!'][before],['','Аквариумът е отворен!','Роботите са тук!','Обсерваторията е отворена!'][before]):fresh?tr('Stamp earned!','Нов печат!'):tr('Welcome back!','Добре дошли!')));btn(tr('Visit my submarine','Към подводницата'),hub,$('feedback'))
  }
+ const tiny=puddle({show,el,btn,screen,face,track,guide,say:text=>{guide(text);if(state.auto!==false)teach(text)},record,hub,card,state,day,tr,bg:()=>bg})
  function hub(){
   const v=data(),n=roomCount(v.stamps);
   open(tr('NEMO Junior · Voyage','НЕМО Джуниър · Плаване'),tr('My submarine','Моята подводница'), '',hub)
@@ -128,7 +130,7 @@ export function voyage({startButton,teach,guide,track,card,state,show,btn,el,row
   const v=data(),next=charts.findIndex((w,i)=>!v.stamps.includes(i));
   open(tr('Captain’s log','Дневник'),tr('Voyage passport','Паспорт'),tr('Activities completed in the last seven days','Завършени дейности през последните седем дни')+' · '+v.records.filter(r=>r[0]>day()-7).length,passport);
   el('div',charts.map((w,i)=>v.stamps.includes(i)?w[2]:'○').join(' '),screen,'signal');
-  el('p',tr('Worlds','Светове')+' '+v.stamps.filter(i=>i<8).length+'/8 · '+tr('Game stamps','Печати от игри')+' '+v.stamps.filter(i=>i>=8).length+'/9');
+  el('p',tr('Worlds','Светове')+' '+v.stamps.filter(i=>i<8).length+'/8 · '+tr('Game stamps','Печати от игри')+' '+v.stamps.filter(i=>i>=8).length+'/12');
   if(next>=0)btn(tr('Try next · ','Следваща мисия · ')+charts[next][+bg],()=>secret(next),screen,'primary');
   const g=row();if(v.stamps.length)btn(tr('Certificate','Грамота'),certificate,g);
   btn(tr('Worksheet','Работен лист'),worksheet,g)
@@ -150,7 +152,7 @@ export function voyage({startButton,teach,guide,track,card,state,show,btn,el,row
   el('p',tr('NEMO dimmed the lamps. One by one, little lights appeared in the dark. A whole family of lanternfish! The smallest light nestled between two bigger ones. NEMO closed his eyes and the sea rocked them all to sleep.','НЕМО приглуши лампите. В мрака една по една светнаха още светлинки. Цяло семейство рибки! Малката се сгуши между две по-големи. НЕМО затвори очи и морето ги залюля нежно, докато заспаха.'),screen,'story');
   btn(tr('Read aloud','Прочети на глас'),read,row());card(tr('Draw the family of lights. Which one would you follow home?','Нарисувай семейството от светлинки. Коя би те отвела у дома?'),bg)
  }
- return {discover(i){
+ return {start(){if(state.age===0)tiny();else secret()},discover(i){
   const done=state.paths??=[]
   const fresh=!done.includes(i)
   if(fresh)done.push(i)

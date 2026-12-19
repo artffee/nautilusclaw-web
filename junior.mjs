@@ -1,3 +1,4 @@
+import {welcome} from './puddle.mjs'
 import {validLog,total,add,routes,trail} from './captain.mjs';
 import {voyage} from './voyage.mjs';
 import {worlds,topics,prizes,puzzle,daily,story} from './junior-core.mjs';
@@ -12,7 +13,7 @@ try{
 if(!Array.isArray(state.paths)||!state.paths.every(i=>[0,1,2,3].includes(i)))delete state.paths;
 if(![0,1,2].includes(state.ship?.paint)||![0,1,2,3].includes(state.ship?.decal))delete state.ship;
 const v=state.voyage;
-if(v&&(!Array.isArray(v.stamps)||!v.stamps.every(i=>Number.isInteger(i)&&i>=0&&i<17)||!Array.isArray(v.history)||!Array.isArray(v.records)||!v.records.every(r=>Array.isArray(r)&&r.every(Number.isInteger))||![v.decor,v.pet].every(i=>[0,1,2].includes(i))))delete state.voyage;
+if(v&&(!Array.isArray(v.stamps)||!v.stamps.every(i=>Number.isInteger(i)&&i>=0&&i<20)||!Array.isArray(v.history)||!Array.isArray(v.records)||!v.records.every(r=>Array.isArray(r)&&r.every(Number.isInteger))||![v.decor,v.pet].every(i=>[0,1,2].includes(i))))delete state.voyage;
 function save(){
  try{(persistent?localStorage:sessionStorage).setItem(key,JSON.stringify(state));$('storage').textContent=persistent?'Saved in this browser. Anyone using this device can view the log.':'Progress stays in this tab only.'}
  catch{$('storage').textContent='Saving is unavailable. You can still play.'}
@@ -75,8 +76,9 @@ function btn(txt,fn,parent=screen,cls=''){
 }
 function startButton(bg=false){
  landing=true
- const label=bg?'Започни мисията днес':'Start today’s mission'
- const button=btn(label,()=>trip.secret(),screen,'primary launch')
+ const label=state.age===0?welcome(screen,bg):bg?'Започни мисията днес':'Start today’s mission'
+ const button=btn(label,()=>trip.start(),screen,'primary launch')
+ if(state.age===0)screen.querySelector('.little-crew').onclick=()=>button.click()
  button.dataset.symbol='▶'
  nemo.setAttribute('aria-label',label)
  instruction=bg?'Докосни светещия бутон или НЕМО, за да започнеш!':'Tap the glowing button or tap NEMO to start!'
@@ -98,6 +100,8 @@ new MutationObserver(()=>{
 }).observe($('feedback'),{childList:true})
 function link(txt,url,parent=screen){let a=el('a',txt,parent,'choice');a.href=url;return a}
 function show(tag,title,desc,view){
+ screen.classList.remove('nursery')
+ document.body.classList.toggle('little',state.age===0)
  landing=false;instruction='';document.body.classList.remove('landing')
  $('custom').open=false;$('hull-tools').replaceChildren()
  nemo.setAttribute('aria-label','Read aloud')
@@ -108,11 +112,12 @@ function show(tag,title,desc,view){
 const grid=()=>el('div','',screen,'choices'),row=()=>el('div','',screen,'row');
 function home(){
  const d=daily();
- show('NEMO Junior',['Hello, Captain!','Ready, explorer?','Ahoy, clever clogs!'][state.mood],'',home)
+ show('NEMO Junior',state.age===0?'Peekaboo, little captain!':['Hello, Captain!','Ready, explorer?','Ahoy, clever clogs!'][state.mood],'',home)
  startButton()
  const nav=row();btn('My submarine',trip.hub,nav);btn('Playroom',trip.games,nav);btn('Български',()=>trip.enter(true),nav)
  const more=el('details','',screen,'more')
  el('summary','🗺 More adventures',more)
+ if(state.age===0)btn('🔎 Secret mission',()=>trip.secret(),more,'choice')
  btn('Story missions',expeditions,more,'choice')
  btn((state.last===d.day?'Replay':'Try')+' a quick puzzle · '+worlds[d.world],()=>mission(d.world,d.topic,true),more,'choice')
  const g=el('div','',more,'choices')
@@ -252,7 +257,7 @@ function robot(){
 }
 $('age').onchange=()=>{state.age=$('age').selectedIndex;save();page()};
 $('back').onclick=home;$('style').onclick=style;$('log').onclick=log;
-nemo.onclick=()=>{if(landing)return trip.secret();face('happy');read()}
+nemo.onclick=()=>{if(landing)return trip.start();face('happy');read()}
 $('auto').onchange=()=>{state.auto=$('auto').checked;save();stop()}
 $('review').onclick=()=>{$('settings').close();log()};
 $('parents').onclick=()=>{stop();$('auto').checked=state.auto!==false;$('pause').value=state.pause||0;$('save').checked=persistent;save();$('settings').showModal()};
@@ -294,4 +299,4 @@ function breakTimer(){
 $('pause').onchange=()=>{state.pause=Number($('pause').value);save();breakTimer()};
 $('rest').onclose=breakTimer;
 breakTimer();paint();
-if(location.hash==='#voyage'||state.bg===true)trip.hub();else home();
+if(location.hash==='#little'){state.age=0;paint();trip.start()}else if(location.hash==='#voyage'||state.bg===true)trip.hub();else home();
