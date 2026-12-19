@@ -45,7 +45,7 @@
 <g fill="#f99776"><ellipse cx="170" cy="220" rx="8" ry="3"/><ellipse cx="290" cy="220" rx="8" ry="3"/></g>
 <circle cx="230" cy="279" r="19" fill="url(#gold)" stroke="#583924" stroke-width="3"/><circle cx="230" cy="279" r="14" fill="#164754"/><path d="M230 266L234 279L230 292L226 279Z" fill="#ffe4a0" transform="rotate(35 230 279)"/>
 <g id="hat"></g></g></g></svg></button>
-<div class="toolbar"><button id="read">▶ Read aloud</button><button id="style">Customize</button></div>
+<div class="toolbar"><button id="read">▶ Read aloud</button><button id="model" aria-pressed="false">3D</button><button id="style">Customize</button></div>
 </section>
 <section class="console"><div class="top"><button id="back" hidden>← Deck</button><label>Age <select id="age"><option>3–5</option><option selected>6–8</option><option>9–12</option></select></label><button id="log">My log</button></div>
 <div id="screen"></div><p id="feedback" role="status"></p><span id="audio" role="status"></span>
@@ -54,6 +54,7 @@
 </main><dialog id="settings"><form method="dialog"><button class="close">Close ×</button></form><h2>For grown-ups</h2>
 <p>NEMO uses written stories and hints. Read-aloud uses a voice installed on this device. No conversations are stored.</p>
 <label><input id="save" type="checkbox"> Keep progress on this device</label><p id="storage"></p><button id="erase">Clear Junior progress</button>
+<p><label>Remind me to take a break <select id="pause"><option value="0">Off</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option></select></label></p>
 <h3>Optional voice commands</h3><p>Only on supported devices with English recognition installed. Enable for this visit, then tap Speak to say “one”, “two” or “three” during a puzzle. The microphone stops after one answer. Tap choices work everywhere.</p>
 <button id="voice">Enable on-device commands</button><p id="support" role="status"></p></dialog>
-</body></html>
+<dialog id="rest"><h2>Time to stretch!</h2><p>Почивка за раздвижване!</p><form method="dialog"><button>Continue · Напред</button></form></dialog></body></html>
