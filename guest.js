@@ -2,7 +2,8 @@ const bg=document.documentElement.lang==='bg',t=(en,bu)=>bg?bu:en
 const panel=document.createElement('details')
 panel.id='family-tools'
 panel.innerHTML='<summary>'+t('Reading & offline options','Четене и офлайн достъп')+'</summary><div></div>'
-document.body.prepend(panel)
+const host=document.getElementById('reading-options')
+if(host)host.append(panel);else document.body.prepend(panel)
 const row=panel.lastChild
 function control(name,fn){const b=document.createElement('button');b.type='button';b.textContent=name;b.onclick=fn;row.append(b);return b}
 for(const [id,name] of [['nc-space',t('Roomier font & spacing','Шрифт и разстояние')],['nc-big',t('Larger text','Едър текст')],['nc-contrast',t('High contrast','Висок контраст')]]){

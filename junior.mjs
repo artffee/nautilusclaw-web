@@ -28,22 +28,36 @@ function paint(){
  $('hat').innerHTML=['','<path d="M170 125L151 92Q230 47 309 92L290 125Z" fill="#fff3cd" stroke="#173644" stroke-width="5"/><path d="M169 112H291Q230 159 169 112" fill="#133b51"/><text x="230" y="106" text-anchor="middle" fill="#b4591d" font-size="27">★</text>','<path d="M230 40L238 60L260 60L243 75L249 97L230 84L211 97L217 75L200 60L222 60Z" fill="#ffda67" stroke="#964824" stroke-width="3"/>'][state.hat];
  $('age').selectedIndex=state.age;refresh?.();
 }
-function stop(){if(window.speechSynthesis)speechSynthesis.onvoiceschanged=null;if(reading){reading=null;speechSynthesis.cancel()}nemo.classList.remove('talk');$('read').textContent='▶ Read aloud';if(recognizer){recognizer.abort();recognizer=null}}
-function read(){
- if(reading)return stop();stop();
- const bg=screen.lang==='bg',local=x=>x.localService&&(bg?/^bg/i:/^en/i).test(x.lang);
- const v=window.speechSynthesis?.getVoices().find(local);
- if(!v){$('audio').textContent=bg?'На това устройство няма български глас.':'No local English voice available yet. You can still read along.'
- if(window.speechSynthesis){speechSynthesis.onvoiceschanged=()=>{speechSynthesis.onvoiceschanged=null;if(speechSynthesis.getVoices().some(local)){$('audio').textContent='Voice ready. Tap Read aloud.'}}}
- return}
- $('audio').textContent='';
- const text=[...screen.querySelectorAll('h1,p,.signal,.story,.journal li,#screen > strong,.row:not(.voy-nav) button,.choices button')].map(e=>e.innerText).concat($('feedback').innerText).join('\n')
+let instruction='',landing=false
+const young=()=>state.age===0&&state.auto!==false
+const bulgarian=()=>screen.lang==='bg'
+function stop(){
+ if(window.speechSynthesis)speechSynthesis.onvoiceschanged=null
+ if(reading){reading=null;speechSynthesis.cancel()}
+ nemo.classList.remove('talk')
+ $('read').textContent=bulgarian()?'🔊 Чуй':'🔊 Read aloud'
+ if(recognizer){recognizer.abort();recognizer=null}
+}
+function read(){if(reading)return stop();speak(instruction||words())}
+function words(){
+ return [...screen.querySelectorAll('h1,p,.signal,.story,.journal li,#screen > strong,.row:not(.voy-nav) button,.choices button')].filter(e=>!e.closest('details:not([open])')).map(e=>e.innerText).concat($('feedback').innerText).join('\n')
+}
+function speak(text){
+ stop()
+ const bg=bulgarian(),local=x=>x.localService&&(bg?/^bg/i:/^en/i).test(x.lang)
+ const engine=window.speechSynthesis,v=engine?.getVoices().find(local)
+ if(!v){
+  $('audio').textContent=bg?'Няма местен български глас.':'No local English voice available. You can still play.'
+  if(engine)engine.onvoiceschanged=()=>{if(engine.getVoices().some(local))speak(text)}
+  return
+ }
+ $('audio').textContent=''
  const chunks=text.match(/[^\n]{1,140}(?:\s|$)|[^\n]{1,140}/g)||[]
  function next(){
   if(!chunks.length)return stop()
   const u=new SpeechSynthesisUtterance(chunks.shift());reading=u;u.voice=v;u.lang=v.lang;u.rate=[.8,.88,.94][state.mood];u.pitch=[1,1.12,1.2][state.mood]
   u.onend=()=>{if(reading===u)next()}
-  u.onerror=()=>{if(reading===u){stop();$('audio').textContent=bg?'Гласът не е достъпен.':'This voice is unavailable.'}}
+  u.onerror=()=>{if(reading===u){stop();$('audio').textContent=bg?'Докосни Чуй.':'Tap Read aloud to hear NEMO.'}}
   try{speechSynthesis.resume();speechSynthesis.speak(u)}catch{u.onerror()}
  }
  nemo.classList.add('talk');$('read').textContent=bg?'■ Спри':'■ Stop';next()
@@ -51,20 +65,57 @@ function read(){
 $('read').onclick=read;window.addEventListener('pagehide',stop);
 function face(mood=''){nemo.classList.remove('happy','think');if(mood)nemo.classList.add(mood);$('mouth').setAttribute('d',mood==='think'?'M220 224Q230 218 240 224':mood==='happy'?'M210 216Q230 245 250 216Z':'M216 218Q230 235 244 218')}
 function el(tag,txt,parent=screen,cls=''){let e=document.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e}
-function btn(txt,fn,parent=screen,cls=''){let b=el('button',txt,parent,cls);b.onclick=fn;return b}
+function btn(txt,fn,parent=screen,cls=''){
+ const b=el('button',txt,parent,cls);b.onclick=fn
+ if(txt&&/^[A-Za-zА-Яа-я]/.test(txt)&&!/^([A-Za-zА-Яа-я]|Do|Re|Mi|Sol|До|Ре|Ми|Сол)$/.test(txt)){
+  const icon=[[/print|печат/i,'🖨'],[/story|bedtime|нощ/i,'📖'],[/game|игр/i,'🎲'],[/robot|робот/i,'🤖'],[/submarine|cabin|кают|подводница/i,'⚓'],[/passport|паспорт/i,'📔'],[/english|български/i,'🌐'],[/bubble|мехур/i,'🫧'],[/melody|мелодия/i,'🎵'],[/hint/i,'💡'],[/continue|напред|start|мисия/i,'▶'],[/letter/i,'🔤'],[/math/i,'🔢'],[/copy|save/i,'📄'],[/back/i,'↩']].find(([re])=>re.test(txt))
+  b.dataset.symbol=icon?.[1]||'✦'
+ }
+ return b
+}
+function startButton(bg=false){
+ landing=true
+ const label=bg?'Започни мисията днес':'Start today’s mission'
+ const button=btn(label,()=>trip.secret(),screen,'primary launch')
+ button.dataset.symbol='▶'
+ nemo.setAttribute('aria-label',label)
+ instruction=bg?'Докосни светещия бутон или НЕМО, за да започнеш!':'Tap the glowing button or tap NEMO to start!'
+ document.body.classList.add('landing')
+}
+function introduce(){
+ const bg=bulgarian()
+ $('back').textContent=bg?'🏠 Начало':'🏠 Home'
+ $('read').textContent=bg?'🔊 Чуй':'🔊 Read aloud'
+ $('custom').querySelector('summary').textContent=bg?'🎨 Украси':'🎨 Customize'
+ $('model').textContent=bg?'🧊 Виж НЕМО в 3D':'🧊 See NEMO in 3D'
+ $('style').textContent=bg?'🤖 Облечи НЕМО':'🤖 Dress NEMO'
+ if(young()&&!$('settings').open&&!$('rest').open)speak(instruction||words())
+}
+function teach(text){instruction=text;if(young())speak(text)}
+new MutationObserver(()=>{
+ const f=$('feedback')
+ if(f.textContent&&young()&&!$('settings').open)speak(f.innerText)
+}).observe($('feedback'),{childList:true})
 function link(txt,url,parent=screen){let a=el('a',txt,parent,'choice');a.href=url;return a}
 function show(tag,title,desc,view){
+ landing=false;instruction='';document.body.classList.remove('landing')
+ $('custom').open=false;$('hull-tools').replaceChildren()
+ nemo.setAttribute('aria-label','Read aloud')
+ queueMicrotask(introduce)
  trip.clear();screen.lang='en';stop();action=null;face();$('audio').textContent=$('feedback').textContent='';screen.replaceChildren();page=view;$('back').hidden=view===home;
  el('div',tag,screen,'tag');const h=el('h1',title);h.tabIndex=-1;if(desc)el('p',desc);if(document.activeElement!==document.body)h.focus({preventScroll:true});
 }
 const grid=()=>el('div','',screen,'choices'),row=()=>el('div','',screen,'row');
 function home(){
  const d=daily();
- show('Submarine · Main deck',['Hello, Captain!','Ready, explorer?','Ahoy, clever clogs!'][state.mood],state.last===d.day?'Today’s mission is complete. Pick another adventure.':'A signal from '+worlds[d.world]+'! Will you help me solve a '+['math','letter','science','pattern'][d.topic]+' puzzle?',home);
- btn('NEMO’s secret mission →',()=>trip.secret(),screen,'primary');
- const nav=row();btn('My submarine',trip.hub,nav);btn('Story missions',expeditions,nav);btn('Playroom',trip.games,nav);btn('Български',()=>trip.enter(true),nav);
- btn(state.last===d.day?'Replay today’s mission  ↗':'Start today’s mission  →',()=>mission(d.world,d.topic,true),screen,'primary');
- let g=grid();
+ show('NEMO Junior',['Hello, Captain!','Ready, explorer?','Ahoy, clever clogs!'][state.mood],'',home)
+ startButton()
+ const nav=row();btn('My submarine',trip.hub,nav);btn('Playroom',trip.games,nav);btn('Български',()=>trip.enter(true),nav)
+ const more=el('details','',screen,'more')
+ el('summary','🗺 More adventures',more)
+ btn('Story missions',expeditions,more,'choice')
+ btn((state.last===d.day?'Replay':'Try')+' a quick puzzle · '+worlds[d.world],()=>mission(d.world,d.topic,true),more,'choice')
+ const g=el('div','',more,'choices')
  for(const [icon,label,fn] of [['🪐','Explore worlds',map],['🧠','Brain training',brain],['🐚','Math & letters',school],['🔬','Creative lab',lab],['📖','Make a story',()=>tale()],['⚙️','Build a robot',build]]){
  const b=btn('',fn,g,'choice');el('span',icon,b,'icon').ariaHidden='true';el('span',label,b)}
 }
@@ -201,9 +252,10 @@ function robot(){
 }
 $('age').onchange=()=>{state.age=$('age').selectedIndex;save();page()};
 $('back').onclick=home;$('style').onclick=style;$('log').onclick=log;
-nemo.onclick=()=>{face('happy');if(!action&&page===home)$('feedback').textContent=['I have eight arms. Pick a mission and I’ll lend you a hand!','Can you spot the fish behind me?','Eight arms and I still can’t find my socks!'][state.mood];read()};
+nemo.onclick=()=>{if(landing)return trip.secret();face('happy');read()}
+$('auto').onchange=()=>{state.auto=$('auto').checked;save();stop()}
 $('review').onclick=()=>{$('settings').close();log()};
-$('parents').onclick=()=>{stop();$('pause').value=state.pause||0;$('save').checked=persistent;save();$('settings').showModal()};
+$('parents').onclick=()=>{stop();$('auto').checked=state.auto!==false;$('pause').value=state.pause||0;$('save').checked=persistent;save();$('settings').showModal()};
 $('save').onchange=()=>{persistent=$('save').checked;try{(persistent?sessionStorage:localStorage).removeItem(key)}catch{}save()};
 $('erase').onclick=()=>{if(!confirm('Clear Junior missions, rewards and style on this device?'))return;try{localStorage.removeItem(key);sessionStorage.removeItem(key)}catch{}persistent=false;state=fresh();trip.reset();breakTimer();paint();home();$('settings').close()};
 const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -223,7 +275,7 @@ function listen(){
  }catch{$('audio').textContent='Voice unavailable. Tap a choice.'}
 }
 const current=new Proxy({},{get:(_,key)=>state[key],set:(_,key,value)=>{state[key]=value;return true}});
-const trip=voyage({track,card,state:current,show,btn,el,row,grid,face,save,screen,read});
+const trip=voyage({track,card,startButton,teach,guide:text=>{instruction=text},state:current,show,btn,el,row,grid,face,save,screen,read});
 let refresh,reminder;
 $('model').onclick=async()=>{
  const b=$('model');b.disabled=true;

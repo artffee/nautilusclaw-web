@@ -1,4 +1,4 @@
-export function ship({state,el,btn,screen,save,tr,rooms,n}){
+export function ship({state,el,btn,screen,save,tr,rooms,n,teach}){
  const s=state.ship??={paint:0,decal:0,light:true}
  const box=el('section','',screen,'dock')
  const sea=el('div','',box,'harbour')
@@ -28,17 +28,26 @@ export function ship({state,el,btn,screen,save,tr,rooms,n}){
  <text x="365" y="130" text-anchor="middle" fill="#fff4cb" stroke-width="1" font-size="29" class="decal"></text>
  <text x="237" y="159" fill="#102f39" stroke="none" text-anchor="middle" letter-spacing="4" font-size="10" font-weight="800">NAUTILUS</text></g></svg>`
  const ports=sea.querySelector('.ports')
+ const note=el('p','',box,'port-note')
+ note.setAttribute('role','status')
+ const how=tr('Finish a new mystery or game to earn a star.','Завърши нова загадка или игра за звезда.')
+ note.textContent='★ '+state.voyage.stamps.length+' · '+(n<4?how:tr('Tap a window to enter.','Докосни прозорче, за да влезеш.'))
  rooms.forEach(([icon,name,fn],i)=>{
-  const x=164+i*51
-  ports.insertAdjacentHTML('beforeend','<circle cx="'+x+'" cy="118" r="22"/><circle cx="'+x+'" cy="118" r="16" fill="'+(i<n?'url(#pane)':'#163345')+'"/>')
-  const b=btn('',fn,sea,'port');b.style.setProperty('--x',(x/4.8)+'%');b.style.left='var(--x)';b.disabled=i>=n;b.setAttribute('aria-label',tr('Enter ','Влез в ')+name)
+  const x=164+i*51,locked=i>=n,need=i-n+1
+  ports.insertAdjacentHTML('beforeend','<circle cx="'+x+'" cy="118" r="22"/><circle cx="'+x+'" cy="118" r="16" fill="'+(!locked?'url(#pane)':'#163345')+'"/>')
+  const message=tr('Find '+need+' more '+(need===1?'star':'stars')+' to open the '+name+'! ','За „'+name+'“ ти трябват още '+need+(need===1?' звезда. ':' звезди. '))+how
+  const b=btn(locked?'🔒':icon,locked?()=>{note.textContent=message;teach(message)}:fn,sea,'port')
+  b.style.setProperty('--x',(x/4.8)+'%');b.style.left='var(--x)'
+  b.setAttribute('aria-label',locked?name+' · '+message:tr('Enter ','Влез в ')+name)
+  b.title=name
+  if(locked)el('span','★'.repeat(need),b,'port-stars').ariaHidden='true'
  })
  const marks=(state.paths?.length>=2)?['★','⚓','♥','☀']:['★','⚓','♥']
- const bar=el('div','',box,'row')
- const turn=btn(tr('Turn','Завой'),()=>{sea.classList.toggle('turn');turn.setAttribute('aria-pressed',sea.classList.contains('turn'))},bar)
+ const bar=el('div','',document.getElementById('hull-tools'),'choices')
+ const turn=btn(tr('↔ Turn ship','↔ Завърти'),()=>{sea.classList.toggle('turn');turn.setAttribute('aria-pressed',sea.classList.contains('turn'))},bar)
  const paint=btn('',()=>{s.paint=(s.paint+1)%3;update();save()},bar)
  const badge=btn('',()=>{s.decal=(s.decal+1)%marks.length;update();save()},bar)
- turn.setAttribute('aria-pressed','false');paint.title=tr('Change hull colour','Смени цвета');const light=btn(tr('Lights','Светлини'),()=>{s.light=!s.light;update();save()},bar)
+ turn.setAttribute('aria-pressed','false');paint.title=tr('Change hull colour','Смени цвета');const light=btn(tr('💡 Lights','💡 Светлини'),()=>{s.light=!s.light;update();save()},bar)
  function update(){
   const p=[0,1,2].includes(s.paint)?s.paint:0,d=marks[s.decal]?s.decal:0
   sea.style.setProperty('--shell',['#ef894d','#4acbba','#b699ed'][p])
@@ -48,8 +57,8 @@ export function ship({state,el,btn,screen,save,tr,rooms,n}){
   const mark=marks[d]
   sea.querySelector('.decal').textContent=mark
   badge.textContent=tr('Sticker ','Знак ')+mark
-  paint.textContent=tr(['Copper','Jade','Lilac'][p],['Мед','Нефрит','Люляк'][p])
+  paint.textContent='🎨 '+tr(['Copper','Jade','Lilac'][p],['Мед','Нефрит','Люляк'][p])
  }
  update()
- el('small',tr('Tap a lit porthole to enter a cabin.','Докосни светъл илюминатор, за да влезеш.'),box)
+
 }

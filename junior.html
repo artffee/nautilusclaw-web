@@ -6,11 +6,11 @@
 <link rel="canonical" href="https://nautilusclaw.com/junior"><link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/junior.css"><script type="module" src="/junior.mjs"></script>
 </head><body>
-<header><a href="/" class="brand"><img src="/favicon.svg" width="32" height="32" alt="">NautilusClaw <small>Kids</small></a><button id="parents">Grown-ups</button></header>
+<header><a href="/" class="brand"><img src="/favicon.svg" width="32" height="32" alt="">NautilusClaw <small>Kids</small></a><button id="parents">⚙ Grown-ups</button></header>
 <main><div class="deck">
 <section class="sea" aria-label="NEMO Junior’s submarine">
 <div class="plate"><span>✦</span> NEMO JUNIOR <span>✦</span></div>
-<button id="nemo" aria-label="Say hello to NEMO Junior">
+<button id="nemo" aria-label="Start today’s mission">
 <svg viewBox="0 0 460 430" aria-hidden="true">
 <defs>
 <radialGradient id="glass" cx=".5" cy=".2" r=".77"><stop stop-color="#65d6cd"/><stop offset=".54" stop-color="#16879a"/><stop offset="1" stop-color="#073349"/></radialGradient>
@@ -45,16 +45,20 @@
 <g fill="#f99776"><ellipse cx="170" cy="220" rx="8" ry="3"/><ellipse cx="290" cy="220" rx="8" ry="3"/></g>
 <circle cx="230" cy="279" r="19" fill="url(#gold)" stroke="#583924" stroke-width="3"/><circle cx="230" cy="279" r="14" fill="#164754"/><path d="M230 266L234 279L230 292L226 279Z" fill="#ffe4a0" transform="rotate(35 230 279)"/>
 <g id="hat"></g></g></g></svg></button>
-<div class="toolbar"><button id="read">▶ Read aloud</button><button id="model" aria-pressed="false">3D</button><button id="style">Customize</button></div>
+<div class="toolbar"><button id="read">🔊 Read aloud</button><details id="custom"><summary>🎨 Customize</summary>
+<div class="gear"><button id="model" aria-pressed="false">🧊 See NEMO in 3D</button><button id="style">🤖 Dress NEMO</button><div id="hull-tools"></div></div></details></div>
 </section>
-<section class="console"><div class="top"><button id="back" hidden>← Deck</button><label>Age <select id="age"><option>3–5</option><option selected>6–8</option><option>9–12</option></select></label><button id="log">My log</button></div>
+<section class="console"><div class="top"><button id="back" hidden>🏠 Home</button><label>Age <select id="age"><option>3–5</option><option selected>6–8</option><option>9–12</option></select></label><button id="log">📖 My log</button></div>
 <div id="screen"></div><p id="feedback" role="status"></p><span id="audio" role="status"></span>
-<noscript>Turn on JavaScript to play with NEMO Junior.</noscript></section></div>
+<noscript><h1>NEMO Junior learning adventures</h1><p>Explore a submarine, count seashells and solve forest letter puzzles. Free stories and games for ages 3–12 need no name, account or microphone.</p><p>Try a puzzle on paper. Draw a moon, a star, a moon and a star. What comes next?</p><p>Turn on JavaScript to play the interactive missions. <a href="/guide">Read the family guide</a>.</p></noscript></section></div>
 <footer>Free guest play · No name, account or microphone needed. <a href="/guide#privacy">Privacy</a></footer>
 </main><dialog id="settings"><form method="dialog"><button class="close">Close ×</button></form><h2>For grown-ups</h2>
+<div id="reading-options"></div>
+<label><input type="checkbox" id="auto"> Speak instructions automatically for ages 3–5</label>
+<p>Uses a voice installed on this device. Some browsers need a tap on Read aloud first.</p>
 <h3>Free today</h3><p>Play written missions, build stories and print a recap without an account. My log counts puzzles, missions, story starts and practiced letters for seven days. There are no ads or rankings.</p>
 <button id="review">View or print My log</button>
-<p>Choose Reading &amp; offline options at the top for large text, high contrast and offline play.</p>
+
 <h3>Planned</h3><p>More story routes and languages. Junior currently includes English play and a bilingual English and Bulgarian voyage.</p>
 <p>NEMO uses written stories and hints. Read-aloud uses a voice installed on this device. No conversations are stored.</p>
 <label><input id="save" type="checkbox"> Keep progress on this device</label><p id="storage"></p><button id="erase">Clear Junior progress</button>
