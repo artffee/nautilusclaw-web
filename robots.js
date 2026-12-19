@@ -165,3 +165,4 @@ Array.from($('ages').children).forEach((b,i)=>b.onclick=()=>{
 })
 $('reset').onclick=()=>begin(mode)
 begin(globalThis.location?.hash==='#studio'?6:0)
+if(globalThis.location?.hash==='#studio')addEventListener('pageshow',()=>{menu.selectedIndex=mode})
