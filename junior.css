@@ -10,3 +10,6 @@ button.lit,button.lit:hover{color:white;background:#9c321c;transform:scale(1.1)}
 .sky{background:radial-gradient(ellipse at 42% 70%,#1a586f,#0a253e);color:#fff3bd;position:relative;overflow:hidden}.sky>span{display:block}.sky:not(.tank)>span{position:absolute;right:10%;top:10%;font-size:18px}.orb{position:relative;margin:15px auto;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff8,transparent 42%,#03253e99 75%) #e77848;box-shadow:0 0 30px #fff3}.rings:after{content:'';position:absolute;inset:32% -30%;border:7px double #f9db90;border-top-color:transparent;transform:rotate(-25deg);border-radius:50%}.swim{animation:drift 2.7s ease-in-out infinite alternate}@keyframes drift{from{transform:translate(-5%,3%) rotate(-3deg)}to{transform:translate(5%,-3%) rotate(3deg)}}
 @media(max-width:500px){.toolbar{gap:5px}.toolbar button,.row button{padding:8px 10px}.voy-nav button{font-size:13px}.console button{overflow-wrap:anywhere}.row{gap:5px}}
 @media print{#family-tools,.voy-nav{display:none!important}.console{padding:0}}
+/* Reserve the space used by the offline toolbar and the first screen while modules load. */
+@media screen{body:not(:has(> #family-tools)){padding-top:45px}#screen:empty{min-height:570px}}
+@media screen and (max-width:780px){#screen:empty{min-height:528px}}
