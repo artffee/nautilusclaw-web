@@ -14,3 +14,12 @@ test('eight bilingual worlds with three solvable clues at all levels',()=>{
 test('repeat stamps do not unlock extra rooms',()=>{
  assert.deepEqual([[],[0],[0,0],[1,8],[1,8,2,9]].map(roomCount),[1,2,2,3,4])
 })
+test('daily mystery arithmetic and visual signals agree with the answers',()=>{
+ for(let n=0;n<48;n++)for(const age of [0,1,2]){
+  const [math,,signal]=clues(n%8,age,n,false)
+  const [a,b]=math.art.split(/ [×+] /).map(s=>age===0?s.trim().split(' ').length:Number(s))
+  assert.equal(Number(math.answer),age===2?a*b:a+b)
+  const last=signal.art.trim().split(/ +/).at(-2)
+  assert.equal(signal.answer,'★●▲◆'[('★●▲◆'.indexOf(last)+1)%4])
+ }
+})
