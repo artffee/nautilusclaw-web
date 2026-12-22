@@ -1,8 +1,3 @@
 User-agent: *
 Allow: /
-Disallow: /api/
-Disallow: /app
-Disallow: /app.html
-Disallow: /parent
-Disallow: /parent.html
-Sitemap: https://nautilusclaw.com/sitemap.xml
+Sitemap: https://nautilusclaw.vercel.app/sitemap.xml
