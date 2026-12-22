@@ -1,4 +1,4 @@
-const CACHE='nautilus-learning-v2.1';
+const CACHE='nautilus-learning-v2.2';
 const PUBLIC=['/','/app','/parent','/privacy','/style.css','/adventures.js','/shared.js','/home.js','/app.js','/parent.js','/shell.svg','/icon-192.png','/icon-512.png','/manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PUBLIC)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nautilus-learning-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

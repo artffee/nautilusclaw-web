@@ -9,4 +9,4 @@ A static bilingual family learning experience with 30 prepared adventures in six
 
 Voice playback requires an installed local voice. Recognition is disabled unless the adult opts in and the browser confirms local recognition availability. No cloud fallback is attempted. The previous browser storage is not read, migrated, or cleared by the app. Clear site data in the browser to erase old records.
 
-Service worker precaches all public app resources. Vercel clean URLs serve the static pages. Canonical and sitemap use the verified production hostname.
+Service worker precaches all public app resources. Vercel clean URLs serve the static pages. Canonical and sitemap use the verified production hostname, nautilusclaw.com.
