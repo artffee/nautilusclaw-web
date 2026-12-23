@@ -1,5 +1,5 @@
-const CACHE='nautilus-learning-v2.2';
-const PUBLIC=['/','/app','/parent','/privacy','/style.css','/adventures.js','/shared.js','/home.js','/app.js','/parent.js','/shell.svg','/icon-192.png','/icon-512.png','/manifest.webmanifest'];
+const CACHE='nautilus-learning-v3.0';
+const PUBLIC=['/','/app','/parent','/privacy','/style.css','/adventures.js','/shared.js','/home.js','/app.js','/parent.js','/shell.svg','/icon-192.png','/icon-512.png','/manifest.webmanifest','/voyage','/voyage.css','/expedition.js','/voyage.js','/activities','/discover-bulgaria','/public.js','/activities-bg','/discover-bulgaria-bg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(PUBLIC)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('nautilus-learning-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||!PUBLIC.includes(u.pathname))return;if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(u.pathname,copy)).catch(()=>{});}return r}).catch(()=>caches.match(u.pathname)));}else{e.respondWith(caches.match(u.pathname).then(r=>r||fetch(e.request)));}});
